@@ -3,8 +3,6 @@ import express, {
   type Request,
   type Response,
 } from "express";
-import config from "./config";
-import { initDB, pool } from "./db";
 import { authRoute } from "./modules/authentication/auth.route";
 import { issueRoute } from "./modules/issues/issue.route";
 

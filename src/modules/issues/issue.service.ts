@@ -1,6 +1,7 @@
 import { pool } from "../../db";
+import type { IIssue, IIssueFilter, IIssueResponse } from "./issue.interface";
 
-const createIssueIntoDB = async (payload: any, id: number) => {
+const createIssueIntoDB = async (payload: IIssue, id: number) => {
   const { title, description, type, status } = payload;
   const reporter_id = id;
   console.log(reporter_id);
@@ -27,6 +28,82 @@ const createIssueIntoDB = async (payload: any, id: number) => {
   return result;
 };
 
+const getAllIssuesFromDB = async (queries: IIssueFilter) => {
+  const { sort = "newest", type, status } = queries;
+
+  if (!["newest", "oldest"].includes(sort)) {
+    throw new Error("Wrong sort value. Please use 'newest' or 'oldest'.");
+  }
+
+  if (type && !["bug", "feature_request"].includes(type)) {
+    throw new Error("Wrong type value. Please use 'bug' or 'feature_request'.");
+  }
+
+  if (status && !["open", "in_progress", "resolved"].includes(status)) {
+    throw new Error(
+      "Wrong status value. Please use 'open' or 'in_progress' or 'resolved'.",
+    );
+  }
+
+  const values: string[] = [];
+  let hasCondition = false;
+
+  let query = `SELECT * FROM issues`;
+
+  if (type) {
+    values.push(type);
+    query += ` WHERE type=$${values.length}`;
+    hasCondition = true;
+  }
+
+  if (status) {
+    values.push(status);
+
+    if (hasCondition) {
+      query += ` AND status=$${values.length}`;
+    } else {
+      query += ` WHERE status=$${values.length}`;
+      hasCondition = true;
+    }
+  }
+
+  if (sort === "oldest") {
+    query += ` ORDER BY created_at ASC`;
+  } else {
+    query += ` ORDER BY created_at DESC`;
+  }
+
+  const result = await pool.query(query, values);
+
+  const reporterData = await pool.query(`
+    SELECT id,name,role FROM users WHERE id IN (SELECT reporter_id FROM issues)
+    `);
+
+  // const reporter: object[] = reporterData.rows;
+  let finalResult: IIssueResponse[] = [];
+
+  for (let i: number = 0; i < result.rows.length; i++) {
+    const { id, title, description, type, status, reporter_id, ...rest } =
+      result.rows[i];
+    // const reporter = reporterData.rows[reporter_id - 1];
+    const reporter = reporterData.rows.find((user) => user.id === reporter_id);
+    const formattedResult = {
+      id,
+      title,
+      description,
+      type,
+      status,
+      reporter,
+      ...rest,
+    };
+    finalResult.push(formattedResult);
+  }
+
+  return finalResult;
+  // return result;
+};
+
 export const issueService = {
   createIssueIntoDB,
+  getAllIssuesFromDB,
 };

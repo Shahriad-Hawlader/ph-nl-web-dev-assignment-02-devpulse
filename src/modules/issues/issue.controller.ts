@@ -38,7 +38,34 @@ const getAllIssues = async (req: Request, res: Response) => {
   }
 };
 
+const getSingleIssue = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  try {
+    const result = await issueService.getSingleIssueFromDB(id as string);
+    // if (result.rows.length === 0) {
+    //   res.status(404).json({
+    //     success: false,
+    //     message: "User not found.",
+    //     data: {},
+    //   });
+    // }
+    res.status(200).json({
+      success: true,
+      message: "Issue retrieved successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+      error: error,
+    });
+  }
+};
+
 export const issueController = {
   createIssue,
   getAllIssues,
+  getSingleIssue,
 };

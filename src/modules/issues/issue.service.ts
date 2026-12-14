@@ -79,14 +79,16 @@ const getAllIssuesFromDB = async (queries: IIssueFilter) => {
     SELECT id,name,role FROM users WHERE id IN (SELECT reporter_id FROM issues)
     `);
 
-  // const reporter: object[] = reporterData.rows;
+  console.log(reporterData);
+
   let finalResult: IIssueResponse[] = [];
 
   for (let i: number = 0; i < result.rows.length; i++) {
     const { id, title, description, type, status, reporter_id, ...rest } =
       result.rows[i];
-    // const reporter = reporterData.rows[reporter_id - 1];
+
     const reporter = reporterData.rows.find((user) => user.id === reporter_id);
+
     const formattedResult = {
       id,
       title,
@@ -100,10 +102,52 @@ const getAllIssuesFromDB = async (queries: IIssueFilter) => {
   }
 
   return finalResult;
-  // return result;
+};
+
+const getSingleIssueFromDB = async (issueId: string) => {
+  console.log(issueId);
+  const result = await pool.query(
+    `
+      SELECT * FROM issues WHERE id = $1
+    `,
+    [issueId],
+  );
+
+  if (result.rows.length === 0) {
+    throw new Error("Issue does not exist.");
+  }
+
+  const { id, title, description, type, status, reporter_id, ...rest } =
+    result.rows[0];
+
+  const reporterData = await pool.query(
+    `
+    SELECT id,name,role FROM users WHERE id=$1
+    `,
+    [reporter_id],
+  );
+
+  const reporter = reporterData.rows[0];
+
+  console.log(reporter);
+
+  const formattedResult = {
+    id,
+    title,
+    description,
+    type,
+    status,
+    reporter,
+    ...rest,
+  };
+
+  console.log(formattedResult);
+
+  return formattedResult;
 };
 
 export const issueService = {
   createIssueIntoDB,
   getAllIssuesFromDB,
+  getSingleIssueFromDB,
 };

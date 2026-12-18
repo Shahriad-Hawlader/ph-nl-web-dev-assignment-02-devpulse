@@ -1,5 +1,10 @@
 import { pool } from "../../db";
-import type { IIssue, IIssueFilter, IIssueResponse } from "./issue.interface";
+import type {
+  IIssue,
+  IIssueFilter,
+  IIssueResponse,
+  IUpdateIssue,
+} from "./issue.interface";
 
 const createIssueIntoDB = async (payload: IIssue, id: number) => {
   const { title, description, type, status } = payload;
@@ -146,8 +151,62 @@ const getSingleIssueFromDB = async (issueId: string) => {
   return formattedResult;
 };
 
+const updateIssueIntoDB = async (
+  payload: IUpdateIssue,
+  userId: string,
+  issueId: string,
+) => {
+  const { title, description, type } = payload;
+
+  const issueData = await pool.query(
+    `
+    SELECT * FROM issues WHERE id=$1 
+    `,
+    [issueId],
+  );
+
+  const userData = await pool.query(
+    `
+    SELECT * FROM users WHERE id=$1 
+    `,
+    [userId],
+  );
+
+  if (issueData.rows.length === 0) {
+    throw new Error("Issue not found.");
+  }
+
+  if (userData.rows.length === 0) {
+    throw new Error("User not found.");
+  }
+
+  const user = userData.rows[0];
+  const issue = issueData.rows[0];
+
+  if (
+    user.role === "maintainer" ||
+    (user.role === "contributor" &&
+      user.id === issue.reporter_id &&
+      issue.status === "open")
+  ) {
+    const result = await pool.query(
+      `
+      UPDATE issues SET title = COALESCE($1,title), description = COALESCE($2,description), type = COALESCE($3,type)
+      WHERE id = $4 RETURNING *
+      `,
+
+      [title, description, type, issueId],
+    );
+
+    return result;
+  } else {
+    throw new Error("User does not have access.");
+  }
+};
+
 export const issueService = {
   createIssueIntoDB,
   getAllIssuesFromDB,
   getSingleIssueFromDB,
+  updateIssueIntoDB,
 };

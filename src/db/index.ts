@@ -37,6 +37,28 @@ export const initDB = async () => {
       )
       `,
     );
+
+    // Create function to automatically update updated_at
+    await pool.query(`
+      CREATE OR REPLACE FUNCTION update_updated_at()
+      RETURNS TRIGGER AS $$
+      BEGIN
+        NEW.updated_at = NOW();
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql;
+      `);
+
+    // Create trigger for issues table
+    await pool.query(`
+      DROP TRIGGER IF EXISTS set_issues_updated_at ON issues;
+
+      CREATE TRIGGER set_issues_updated_at
+      BEFORE UPDATE ON issues
+      FOR EACH ROW
+      EXECUTE FUNCTION update_updated_at();
+      `);
+
     console.log("DATABASE connected successfully.");
   } catch (error) {
     console.log(error);

@@ -37,7 +37,6 @@ const loginUserIntoDB = async (payload: IUserLogin) => {
   }
 
   const user = userData.rows[0];
-  console.log(user);
 
   const comparePassword = await bcrypt.compare(password, user.password);
 

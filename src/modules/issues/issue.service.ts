@@ -84,8 +84,6 @@ const getAllIssuesFromDB = async (queries: IIssueFilter) => {
     SELECT id,name,role FROM users WHERE id IN (SELECT reporter_id FROM issues)
     `);
 
-  console.log(reporterData);
-
   let finalResult: IIssueResponse[] = [];
 
   for (let i: number = 0; i < result.rows.length; i++) {
@@ -110,7 +108,6 @@ const getAllIssuesFromDB = async (queries: IIssueFilter) => {
 };
 
 const getSingleIssueFromDB = async (issueId: string) => {
-  console.log(issueId);
   const result = await pool.query(
     `
       SELECT * FROM issues WHERE id = $1
@@ -134,8 +131,6 @@ const getSingleIssueFromDB = async (issueId: string) => {
 
   const reporter = reporterData.rows[0];
 
-  console.log(reporter);
-
   const formattedResult = {
     id,
     title,
@@ -145,8 +140,6 @@ const getSingleIssueFromDB = async (issueId: string) => {
     reporter,
     ...rest,
   };
-
-  console.log(formattedResult);
 
   return formattedResult;
 };
@@ -204,9 +197,20 @@ const updateIssueIntoDB = async (
   }
 };
 
+const deleteUserFromDB = async (issueId: string) => {
+  const result = await pool.query(
+    `
+    DELETE FROM issues WHERE id=$1
+    `,
+    [issueId],
+  );
+  return result;
+};
+
 export const issueService = {
   createIssueIntoDB,
   getAllIssuesFromDB,
   getSingleIssueFromDB,
   updateIssueIntoDB,
+  deleteUserFromDB,
 };

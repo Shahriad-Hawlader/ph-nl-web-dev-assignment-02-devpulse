@@ -11,10 +11,13 @@ const createIssue = async (req: Request, res: Response) => {
       message: "Issue created successfully",
       data: result.rows[0],
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Something went wrong";
+
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: errorMessage,
       errors: error,
     });
   }
@@ -29,11 +32,14 @@ const getAllIssues = async (req: Request, res: Response) => {
       message: "Issues retrieved successfully",
       data: result,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Something went wrong";
+
     res.status(500).json({
-      success: true,
-      message: error.message,
-      error: error,
+      success: false,
+      message: errorMessage,
+      errors: error,
     });
   }
 };
@@ -44,16 +50,26 @@ const getSingleIssue = async (req: Request, res: Response) => {
   try {
     const result = await issueService.getSingleIssueFromDB(id as string);
 
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Issue not found",
+      });
+    }
+
     res.status(200).json({
       success: true,
       message: "Issue retrieved successfully",
       data: result,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Something went wrong";
+
     res.status(500).json({
       success: false,
-      message: error.message,
-      error: error,
+      message: errorMessage,
+      errors: error,
     });
   }
 };
@@ -68,16 +84,26 @@ const updateIssue = async (req: Request, res: Response) => {
       id as string,
     );
 
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Issue or User not found",
+      });
+    }
+
     res.status(200).json({
       success: true,
       message: "Issue updated successfully",
       data: result.rows[0],
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Something went wrong";
+
     res.status(500).json({
       success: false,
-      message: error.message,
-      error: error,
+      message: errorMessage,
+      errors: error,
     });
   }
 };
@@ -89,7 +115,7 @@ const deleteIssue = async (req: Request, res: Response) => {
     const result = await issueService.deleteUserFromDB(id as string);
 
     if (result.rowCount === 0) {
-      res.status(404).json({
+      return res.status(404).json({
         success: false,
         message: "Issue not found",
       });
@@ -99,11 +125,14 @@ const deleteIssue = async (req: Request, res: Response) => {
       success: true,
       message: "Issue deleted successfully",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Something went wrong";
+
     res.status(500).json({
       success: false,
-      message: error.message,
-      error: error,
+      message: errorMessage,
+      errors: error,
     });
   }
 };

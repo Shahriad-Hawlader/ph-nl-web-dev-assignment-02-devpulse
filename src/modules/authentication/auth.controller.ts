@@ -10,10 +10,13 @@ const registerUser = async (req: Request, res: Response) => {
       message: "User registered successfully",
       data: result.rows[0],
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Something went wrong";
+
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: errorMessage,
       errors: error,
     });
   }
@@ -28,10 +31,13 @@ const loginUser = async (req: Request, res: Response) => {
       message: "Login successful",
       data: result,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Something went wrong";
+
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: errorMessage,
       errors: error,
     });
   }

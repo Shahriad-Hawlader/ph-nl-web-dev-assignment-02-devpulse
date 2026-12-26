@@ -115,8 +115,10 @@ const getSingleIssueFromDB = async (issueId: string) => {
     [issueId],
   );
 
-  if (result.rows.length === 0) {
-    throw new Error("Issue does not exist.");
+  console.log(result);
+
+  if (result.rowCount === 0) {
+    return result;
   }
 
   const { id, title, description, type, status, reporter_id, ...rest } =
@@ -165,12 +167,12 @@ const updateIssueIntoDB = async (
     [userId],
   );
 
-  if (issueData.rows.length === 0) {
-    throw new Error("Issue not found.");
+  if (issueData.rowCount === 0) {
+    return issueData;
   }
 
-  if (userData.rows.length === 0) {
-    throw new Error("User not found.");
+  if (userData.rowCount === 0) {
+    return userData;
   }
 
   const user = userData.rows[0];

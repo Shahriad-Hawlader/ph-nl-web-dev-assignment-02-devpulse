@@ -1,0 +1,19 @@
+import type { NextFunction, Request, Response } from "express";
+
+const globalErrorHandler = (
+  err: unknown,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  const errorMessage =
+    err instanceof Error ? err.message : "Internal Server Error";
+
+  res.status(500).json({
+    success: false,
+    message: errorMessage,
+    errors: err,
+  });
+};
+
+export default globalErrorHandler;

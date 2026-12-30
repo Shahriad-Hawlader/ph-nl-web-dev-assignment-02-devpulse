@@ -9,7 +9,6 @@ import type {
 const createIssueIntoDB = async (payload: IIssue, id: number) => {
   const { title, description, type, status } = payload;
   const reporter_id = id;
-  console.log(reporter_id);
 
   const user = await pool.query(
     `
@@ -114,8 +113,6 @@ const getSingleIssueFromDB = async (issueId: string) => {
     `,
     [issueId],
   );
-
-  console.log(result);
 
   if (result.rowCount === 0) {
     return result;

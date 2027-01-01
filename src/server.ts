@@ -5,7 +5,7 @@ import { initDB } from "./db";
 const main = () => {
   initDB();
 
-  app.listen(config.port, () => {
+  app.listen(config.port, "0.0.0.0", () => {
     console.log(`Example app listening on port ${config.port}`);
   });
 };
